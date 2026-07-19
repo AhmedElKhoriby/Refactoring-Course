@@ -76,10 +76,12 @@ it('rejects before notice window', async () => {
 ## Constraints والمهمة
 
 - حافظ على error precedence وترتيب I/O والـrounding.
-- افصل pure policy عن orchestration.
-- اختار switch ولا polymorphism وفسّر اختيارك.
+- خلّي القواعد قابلة للاختبار والتغيير، وإنت اختار شكل التصميم وبرره.
 - أضف tests للـcancelled، non-EG، end-of-month/leap-year، وفشل payment.
 - ما تصلحش transaction/outbox ضمن الـkata؛ سجّلها كـrisk.
 
-الحل في [solutions/04-contract-renewal-solution.md](./solutions/04-contract-renewal-solution.md).
+## تسليمك
 
+ابعت implementation والtests وPR description تشرح فيها boundaries والـtrade-offs من غير الاكتفاء بأسماء patterns. المراجعة حسب [PR Review Rubric](./PR_REVIEW_RUBRIC.md).
+
+الحل في [solutions/04-contract-renewal-solution.md](./solutions/04-contract-renewal-solution.md).

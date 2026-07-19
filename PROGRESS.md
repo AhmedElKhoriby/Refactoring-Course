@@ -2,30 +2,76 @@
 
 آخر تحديث للمحتوى: 2026-07-20
 
-كل المحتوى متاح. الحالات هنا لمتابعة مذاكرتك فقط، مش للتحكم في الوصول.
+كل المحتوى متاح. الملف ده لمتابعة المذاكرة والـSenior reviews فقط؛ مفيش حالة هنا بتقفل درس.
 
-## الوضع الحالي
+## الملخص
 
-- الـSection المقترح للبداية: `01 — Foundation`
-- الـTopic الحالي في المذاكرة: `01 — What is Refactoring?`
-- Topics تمت مذاكرتها: `0 / 38`
-- Katas اتحلت: `0 / 5`
+| البند | المكتمل | المتبقي |
+|---|---:|---:|
+| Topics | 0 | 38 |
+| Topic Exercises | 0 | 38 |
+| Mixed Challenges | 0 | 3 |
+| Coding Katas | 0 | 5 |
 
-## سجل المذاكرة
+الـTopic الحالي المقترح: `01.01 — What is Refactoring?`
 
-| Topic | حالة المذاكرة | التمرين | ملاحظاتك |
-|---|---|---|---|
-| 01.01 What is Refactoring? | جاري | لم يُحل | اكتب تحليل `approveRequest` هنا بعد المحاولة |
+## تقدم الـSections
 
-## نقط محتاجة شغل
+| Section | Topics | ذاكرت | تمارين اتحلت | الحالة |
+|---|---:|---:|---:|---|
+| 01 Foundation | 8 | 0 | 0 | جاري |
+| 02 Principles | 4 | 0 | 0 | لم يبدأ |
+| 03 Code Smells | 10 | 0 | 0 | لم يبدأ |
+| 04 Techniques | 12 | 0 | 0 | لم يبدأ |
+| 05 Testing | 4 | 0 | 0 | لم يبدأ |
 
-- تتسجل هنا بناءً على إجاباتك الفعلية؛ مفيش افتراض مسبق.
+## Session Log
 
-## حاجات نراجعها بعدين
+أضف row بعد كل جلسة:
 
-- أضف concepts محتاجة مراجعة بعد كل Senior review.
+| التاريخ | Topic/Challenge | حاولت إيه؟ | Senior Review | القرار التالي |
+|---|---|---|---|---|
+| — | 01.01 | لم تبدأ المحاولة | — | حل تحليل `approveRequest` |
+
+## Exercise Log
+
+| التمرين | الحالة | Correctness | Reasoning | ملاحظات |
+|---|---|---|---|---|
+| 01.01 Characterization | لم يُحل | — | — | — |
+
+الحالات المقترحة: `لم يُحل`، `محاولة أولى`، `محتاج مراجعة`، `مفهوم`.
+
+## Areas Where I Struggle
+
+ما تسجلش labels عامة زي “مش فاهم refactoring”. سجّل evidence من إجابة فعلية:
+
+| المنطقة | الدليل من الحل | أثرها | خطة التدريب | آخر مراجعة |
+|---|---|---|---|---|
+| — | — | — | — | — |
+
+أمثلة محتملة **وليست تشخيصًا مسبقًا**: تجاهل side-effect ordering، abstraction مبكرة، tests مرتبطة بالـimplementation، أو الخلط بين smell وbug.
+
+## Concepts to Review Later
+
+| Concept | اتسجل في Topic | سبب المراجعة | موعد المراجعة | النتيجة |
+|---|---|---|---|---|
+| — | — | — | — | — |
 
 ## Mixed Challenges
 
-- أضف challenge مختلط بعد كل مجموعة Topics علشان تختبر نقل المعرفة بين السياقات.
+| التحدي | بعد مرحلة | الحالة | أهم ملاحظة |
+|---|---|---|---|
+| [Registration Flow](./mixed-challenges/01-registration-flow.md) | Foundation + Principles | لم يُحل | — |
+| [Approval Report](./mixed-challenges/02-approval-report.md) | Code Smells + Techniques | لم يُحل | — |
+| [Safe Legacy Change](./mixed-challenges/03-safe-legacy-change.md) | Testing | لم يُحل | — |
+
+## قاعدة الانتقال
+
+قبل الانتقال لـmajor Topic أو Section جديد، لازم تقدر:
+
+- تشرح الفكرة بلغتك وتربطها بمشكلة production.
+- تشخّص مثال من غير الاعتماد على اسم الدرس.
+- تحافظ على behavior باختبار أو دليل مناسب.
+- تبرر trade-off وترفض over-engineering واحد على الأقل.
+- تحل التمرين بدرجة “مفهوم” أو توضّح بنفسك إيه الناقص.
 

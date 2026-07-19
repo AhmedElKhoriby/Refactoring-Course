@@ -19,6 +19,17 @@ function approve(user: User, request: Request) {
 }
 ```
 
+## قبل الحل
+
+اكتب error precedence للحالات المركبة: status غلط وuser inactive، أو inactive وفوق limit. حوّل nesting من غير تغيير أول error. هل كل branch exceptional فعلًا؟
+
+## Senior Review
+
+- **صح:** حافظت على ترتيب checks وخلّيت happy path واضح.
+- **ناقص:** عملت clauses بترتيب “منطقي” جديد فكسر contract.
+- **افتراض غلط:** multiple returns سيئة دائمًا، أو nesting سيئة دائمًا.
+- **بتعالج:** Long Function وConditional Complexity؛ لا تعالج قواعد business المكررة وحدها.
+
 ## Tests والـFinal Code
 
 ```ts
@@ -41,6 +52,10 @@ function approve(user: User, request: Request) {
 
 الـhappy path واضح والنesting اختفى. trade-off returns/throws متعددة. لو nested structure بتشرح decision tree حقيقية، التسطيح مش لازم أفضل.
 
+## تحليل الخطوات
+
+عكس كل condition إلى guard أزال indentation واحدة كل مرة. الحفاظ على الترتيب صان error behavior. القراءة أفضل موضوعيًا للحالات الاستثنائية الخطية؛ لو branches كلها outcomes متساوية أو hierarchy حقيقية، decision table/switch قد تكون أوضح.
+
 ## NestJS وBefore vs After
 
 في Guards، حافظ على نوع HttpException وترتيب validation علشان external behavior. متحولش كل clause لـmethod بلا معنى.
@@ -56,4 +71,3 @@ function approve(user: User, request: Request) {
 ## الخلاصة
 
 Guard Clauses تبرز normal flow؛ اختبر ترتيب الأخطاء قبل الحركة.
-

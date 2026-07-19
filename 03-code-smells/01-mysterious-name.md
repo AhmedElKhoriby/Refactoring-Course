@@ -15,6 +15,17 @@ function process(u: User, x: number, f: boolean) {
 
 قبل الحل: `x` مبلغ ولا كمية؟ `f` إيه؟ `process` بتعمل إيه؟ من غير domain context مينفعش نخترع أسماء.
 
+## دورك قبل الإجابة
+
+اطلب أقل معلومات domain محتاجها، وبعدها اقترح أسماء للدالة والـparameters والشرط. صنّف: أنهي اسم bad، وأنهي اختصار ممكن يكون مقبول لو scope أصغر؟ هل تغيير `u.r` محتاج تعديل domain model ولا rename محلية فقط؟
+
+## Senior Review لreasoning
+
+- **صح:** ما اخترعتش معنى قبل سؤال الـdomain owner، وسمّيت النية مش الـtype.
+- **ناقص:** غيرت `process` فقط وسيبت booleans/role codes مبهمة.
+- **افتراض غلط:** الاسم الأطول دائمًا أوضح؛ التكرار والحشو يضروا برضه.
+- **روائح مرتبطة:** boolean `f` قد يشير لـPrimitive Obsession، و`u.r` قد يكشف Data Clump أو mapping سيئة.
+
 ## الخطوات والـFinal Code
 
 بعد معرفة إن دي renewal discount:
@@ -32,6 +43,10 @@ function calculateRenewalPrice(
 
 غيّرنا names فقط ثم استخرجنا condition. السلوك ثابت. الـtrade-off أسماء أطول، لكن scope العام يبررها. `i` في loop سطرين مش mysterious بالضرورة.
 
+## تحليل الخطوات
+
+Rename Function كشف الهدف لكل callers؛ مكسبه موضوعي لأن API داخلية مستخدمة. Rename Parameters خفّض decoding مقابل signature أطول. Extract `qualifiesForDiscount` شرح “ليه” الشرط، لكنه context-dependent: لو الشرط سطر بسيط غير متكرر قد يكون الاسم noise. دي clarity improvements، مش Bug Fix.
+
 ## Before vs After وفي NestJS
 
 Before أي caller لازم يعرف التفاصيل. After signature بتحكي contract. في controllers وDTOs، rename ممكن يكون external API change؛ استخدم mapping/deprecation بدل rename أعمى.
@@ -47,4 +62,3 @@ Before أي caller لازم يعرف التفاصيل. After signature بتحك�
 ## الخلاصة
 
 اطلب domain knowledge قبل التسمية. وضوح النية أهم من قصر الاسم.
-

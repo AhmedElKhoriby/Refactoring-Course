@@ -17,6 +17,17 @@ async generate(filters: Filters) {
 }
 ```
 
+## قبل ما تشوف الخطة
+
+قسّم التغيير بحيث كل checkpoint deployable أو على الأقل testable. أنهي تغيير structure وأنهي Feature؟ إيه intermediate contract اللي يسمح بتبديل ORM من غير تغيير report output؟
+
+## مراجعة reasoning
+
+- **صح لو:** ثبت output ثم قدم adapter ثم غيّرت dependency.
+- **ناقص لو:** حطيت caching ضمن “التنضيف” أو ما خططتش لحذف الـadapter المؤقت.
+- **افتراض غلط:** commits أصغر عددًا معناها change incremental؛ المهم استقلال المعنى والمخاطر.
+- **التصنيف:** coupling للORM design problem محتمل؛ caching requirement feature؛ DTO mismatch contract migration.
+
 1. Characterization test للoutput الحالي.
 2. Extract mapping pure من غير تغيير query.
 3. بدّل ORM تحت adapter مع نفس rows contract.
@@ -37,6 +48,10 @@ async generate(filters: Filters) {
 
 الـtrade-off: intermediate adapters وتكرار مؤقت. حط cleanup step واضحة. موضوع caching مش Refactoring لأنه بيغير timing/staleness behavior.
 
+## تحليل كل checkpoint
+
+Characterization test يثبت behavior مقابل تكلفة تثبيت quirks. استخراج mapper يعزل pure transformation وهو مكسب مباشر. Adapter يقلل coupling لكنه يضيف layer مؤقتة/دائمة؛ فائدته تعتمد على وجود ORM migration حقيقية. تغيير DTO وcaching خطوات behavior منفصلة علشان أي regression يبقى قابل للتحديد.
+
 ## Before vs After وفي NestJS
 
 في monorepo، انقل provider/module واحد في كل مرة وحافظ على public contract. استخدم commits قابلة للاختبار، مش commit لكل حركة ميكانيكية بلا معنى.
@@ -52,4 +67,3 @@ async generate(filters: Filters) {
 ## الخلاصة
 
 الخطوات الوسيطة الآمنة مش عيب تصميم؛ هي ثمن التحكم في المخاطر.
-

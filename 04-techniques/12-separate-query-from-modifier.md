@@ -16,6 +16,17 @@ async getPermissions(userId: string) {
 
 أي cache/retry للquery يكرر audit.
 
+## قبل الحل
+
+هل audit جزء mandatory من “view” ولا side effect خفي لدالة اسمها `get`؟ مين callers اللي محتاجة read من غير audit؟ هل الفصل ممكن يسمح bypass أمني؟
+
+## Senior Review
+
+- **صح:** فصلت primitive operations وحافظت على public audited use case.
+- **ناقص:** جعلت raw query public فصار audit اختياريًا بالغلط.
+- **افتراض غلط:** command لا يجوز ترجع value؛ create returning id طبيعي.
+- **بتعالج:** Hidden Side Effects وMutable Data، وتحسن testability؛ لا تستدعي CQRS framework تلقائيًا.
+
 ## الخطوات والـFinal Code
 
 ثبت result والaudit باختبار، ثم افصل العقود:
@@ -38,6 +49,27 @@ async viewPermissions(userId: string) {
 
 الـquery بقت نقية بالنسبة للتطبيق، والuse case يحتفظ بالسلوك. trade-off caller يقدر ينادي query وينسى audit؛ لو audit mandatory security contract، خليك في `viewPermissions` public وخلي query الداخلية خاصة.
 
+## Jest Safety Net
+
+```ts
+it('returns permissions and records one view', async () => {
+  repo.findPermissions.mockResolvedValue(['CONTRACT_VIEW']);
+  await expect(service.viewPermissions('u1')).resolves.toEqual(['CONTRACT_VIEW']);
+  expect(audit.write).toHaveBeenCalledWith('PERMISSIONS_VIEWED', 'u1');
+});
+
+it('keeps the raw query free from audit side effects', async () => {
+  await service.getPermissions('u1');
+  expect(audit.write).not.toHaveBeenCalled();
+});
+```
+
+لو `getPermissions` private، اختبرها من collaborator أو contract أصغر بدل bracket access للprivate method.
+
+## تحليل الخطوات
+
+`getPermissions` عزل القراءة، و`recordPermissionsViewed` كشف modifier، ثم `viewPermissions` أعاد orchestration بنفس order. المكسب اختبار وإعادة استخدام، والسعر API surface وخطر bypass. visibility تحدد إذا التحسين آمن؛ القرار سياقي حسب audit contract.
+
 ## NestJS وBefore vs After
 
 افصل read services عن commands لما الحجم يبرر، مش لازم CQRS framework كامل. `create()` طبيعي يرجع id رغم إنه modifier؛ atomic result مفيد.
@@ -53,4 +85,3 @@ async viewPermissions(userId: string) {
 ## الخلاصة
 
 اكشف side effects وخلي القراءة قابلة للتوقع، مع احترام atomic operations والـmandatory audit.
-

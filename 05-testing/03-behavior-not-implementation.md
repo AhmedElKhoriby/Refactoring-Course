@@ -14,6 +14,17 @@ expect(service['calculateDiscount']).toHaveBeenCalledWith(order);
 
 لو inline الحساب أو نقلناه لـpolicy، test تفشل رغم ثبات السعر.
 
+## قبل ما تشوف البديل
+
+مين consumer للـcheckout وإيه اللي يلاحظه؟ هل amount المرسلة للgateway behavior؟ هل عدد calls وترتيبها مهمين؟ اكتب assertion تفضل صحيحة لو calculation اتعملت inline أو Strategy.
+
+## Senior Review
+
+- **صح:** assert على charged amount/error/persisted result من public contract.
+- **ناقص:** استبدلت private spy بـsnapshot ضخمة أو mock internals أخرى.
+- **افتراض غلط:** كل collaborator call implementation detail؛ payment/audit boundary ممكن تكون behavior مهم.
+- **التصنيف:** brittle test test smell وtechnical debt لو تمنع refactoring؛ اختلاف matcher style preference.
+
 ## Behavior Test
 
 ```ts
@@ -27,6 +38,10 @@ it('charges VIP customer 10% less', async () => {
 ```
 
 هنا gateway call observable ومهم. لو sequence بين save/charge contract reliability، اختبره؛ غير كده ما تقيدش order بلا سبب.
+
+## تحليل التحويل
+
+حذفنا spy على private structure واستبدلناه بنتيجة يلاحظها boundary. اتحسنت حرية إعادة التصميم، مقابل failure أقل تحديدًا لو الحساب انكسر. pure calculator test تكمل الصورة. ده أفضل موضوعيًا لأن هدف test حماية behavior، لكن تعريف “observable” سياقي حسب contract.
 
 ## Trade-offs
 
@@ -45,4 +60,3 @@ it('charges VIP customer 10% less', async () => {
 ## الخلاصة
 
 اربط tests بما يهم المستهلك. كل assertion على implementation هي تكلفة refactoring مستقبلية.
-

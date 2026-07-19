@@ -18,7 +18,8 @@
 - `01-foundation` إلى `05-testing`: الدروس والأمثلة والتمارين والحلول.
 - `06-katas`: الـRequirements والـLegacy Code والـTests والـConstraints.
 - `06-katas/solutions`: حلول مقترحة متاحة بشكل منفصل.
+- `mixed-challenges`: تحديات دورية تجمع concepts من أكتر من Topic.
+- `QUALITY_AUDIT.md`: معايير ونتيجة مراجعة جودة المحتوى.
 - `notes`: مكان تحليلك وملاحظاتك.
 
 ابدأ من [يعني إيه Refactoring؟](./01-foundation/01-what-is-refactoring.md)، أو اختار مباشرة من [الخريطة](./COURSE_MAP.md).
-

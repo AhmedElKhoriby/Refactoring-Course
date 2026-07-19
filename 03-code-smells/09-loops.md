@@ -16,6 +16,17 @@ for (const user of users) {
 }
 ```
 
+## دورك قبل الإجابة
+
+حدد مراحل filter/normalize/deduplicate، واحسب تقريبًا تعقيد `includes`. هل pipeline هتخصص arrays وسيطة؟ اختار بين pipeline وloop محسنة لسياق 100 مستخدم وسياق 10 ملايين record.
+
+## Senior Review
+
+- **صح:** ناقشت readability **والأداء** وsource of data.
+- **ناقص:** استبدلت loop بـreduce مع accumulator mutable أعقد.
+- **افتراض غلط:** functional syntax أنضف تلقائيًا، أو loop أسرع دائمًا من غير قياس.
+- **روائح مرتبطة:** Mutable Data وLong Function؛ لو البيانات في DB فالمشكلة قد تكون boundary/query design.
+
 ## Refactoring والـFinal Code
 
 ```ts
@@ -27,6 +38,10 @@ const emails = [...new Set(
 ```
 
 المراحل ظاهرة وSet أزال O(n²) من `includes`. trade-off intermediate arrays؛ dataset صغير مناسب. streaming ملايين records يستفيد من loop واحدة وSet واضح.
+
+## تحليل الخطوات
+
+Filter وmap سمّوا pipeline ضمنيًا، وSet حسّن uniqueness algorithm. التحسين في التعقيد موضوعي، أما اختيار syntax فسياقي. نقل filtering إلى SQL قد يكون أفضل معماريًا لو users لم تُحمّل بعد، لكنه behavior/performance change يحتاج integration tests.
 
 ## Before vs After وفي NestJS
 
@@ -43,4 +58,3 @@ Before mutation وdeduplication مختلطين. After intent pipeline. في data
 ## الخلاصة
 
 اختار الشكل اللي يوضح transformation ويحترم حجم البيانات والأداء؛ مفيش أفضلية أخلاقية لـmap على for.
-

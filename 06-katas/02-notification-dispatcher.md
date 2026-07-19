@@ -86,8 +86,11 @@ it('does not retry permanent errors', async () => {
 - حافظ على sequential processing وfail-fast الحاليين.
 - متضيفش queue أو parallelism؛ دول behavior changes.
 - استبدل `any` بأنواع مناسبة قدر الإمكان.
-- افصل channel-specific behavior عن retry/audit orchestration.
+- حسّن قابلية تغيير قواعد قناة واحدة من غير regression في القنوات التانية، من غير فرض شكل تصميم معين.
 - أضف tests لـunknown channel وrecipient validation.
 
-الحل في [solutions/02-notification-dispatcher-solution.md](./solutions/02-notification-dispatcher-solution.md).
+## تسليمك
 
+ابعت الكود والtests وPR description تشرح فيها المخاطر والقرارات والحلول اللي رفضتها. المراجعة حسب [PR Review Rubric](./PR_REVIEW_RUBRIC.md).
+
+الحل في [solutions/02-notification-dispatcher-solution.md](./solutions/02-notification-dispatcher-solution.md).

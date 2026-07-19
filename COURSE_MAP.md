@@ -62,3 +62,9 @@
 - □ [Kata 3 — Sales Report](./06-katas/03-sales-report.md) — [Solution](./06-katas/solutions/03-sales-report-solution.md)
 - □ [Kata 4 — Contract Renewal](./06-katas/04-contract-renewal.md) — [Solution](./06-katas/solutions/04-contract-renewal-solution.md)
 - □ [Kata 5 — Legacy Permissions Module](./06-katas/05-legacy-permissions-module.md) — [Solution](./06-katas/solutions/05-legacy-permissions-module-solution.md)
+
+## Mixed Challenges
+
+- □ [Registration Flow](./mixed-challenges/01-registration-flow.md)
+- □ [Approval Report](./mixed-challenges/02-approval-report.md)
+- □ [Safe Legacy Change](./mixed-challenges/03-safe-legacy-change.md)

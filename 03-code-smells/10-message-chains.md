@@ -11,6 +11,17 @@ const email = request.owner.department.manager.profile.email;
 await mailer.send(email, 'Approval required');
 ```
 
+## دورك قبل الإجابة
+
+اكتب كل structure caller بقى عارفها، وحدد null/fetch/N+1 risks. هل `request.getManagerEmail()` يحل coupling ولا يخبيه؟ مين يملك سؤال “مين مستلم طلب الموافقة؟”.
+
+## Senior Review
+
+- **صح:** صممت query/read model حسب use case بدل delegate سطحي.
+- **ناقص:** استخدمت optional chaining فاختفى crash لكن coupling فضل.
+- **افتراض غلط:** أي chain من نقطتين smell، أو Hide Delegate دائمًا حل.
+- **روائح مرتبطة:** Feature Envy، Inappropriate Intimacy، وperformance design problem مع lazy ORM.
+
 ## الخطوات والـFinal Code
 
 بدل Hide Delegate شكلي، عبّر عن السؤال الحقيقي في boundary مناسب:
@@ -27,6 +38,10 @@ await this.mailer.send(email, 'Approval required');
 
 المكسب caller مش عارف graph وquery تقدر تجيب field مباشرة. trade-off abstraction/query مخصوصة. `request.ownerName` وصول مباشر طبيعي ومش محتاج wrapper.
 
+## تحليل الخطوات
+
+`ApprovalRecipientReader` عبّرت عن السؤال وقللت coupling/N+1 potential، مقابل interface وquery مخصوصة. guard للـnull جعل failure contract صريحًا. ده أفضل في use case متكرر/عالي المخاطر؛ لسلسلة قصيرة على value object محملة بالفعل قد يكون over-engineering.
+
 ## Before vs After وفي NestJS
 
 Before ORM eager loading وشكل entities داخل use case. After read interface تصف الاحتياج وتمنع N+1. راقب إن repository ما تتحولش لعشرات methods عشوائية؛ queries الخاصة ممكن تتجمع في read model.
@@ -42,4 +57,3 @@ Before ORM eager loading وشكل entities داخل use case. After read interfa
 ## الخلاصة
 
 قلّل معرفة caller بالـgraph، لكن حل boundary الحقيقي بدل ما تداري السلسلة وراء method سطحية.
-

@@ -15,6 +15,17 @@ async approve(request: Request, actorId: string) {
 }
 ```
 
+## قبل الحل: شخّص بنفسك
+
+قسّم السطور حسب مستوى abstraction. أنهي block له اسم business واضح؟ هل استخراج `saveRequest()` هيضيف معنى؟ اكتب behavior اللي لازم يفضل: errors، mutation، وترتيب save/audit.
+
+## Senior Review
+
+- **صح:** استخرجت validation/audit concepts، وحافظت على public behavior.
+- **ناقص:** اختبرت private methods بدل contract، أو تجاهلت ordering.
+- **افتراض غلط:** كل 3 سطور method؛ extraction من غير اسم مفيد تزيد indirection.
+- **بتعالج غالبًا:** Long Function، Duplicated Code، وcomments بتشرح block. لا تعالج coupling وحدها.
+
 ```ts
 it('saves before writing audit', async () => {
   await service.approve(pending, 'u1');
@@ -46,6 +57,14 @@ async approve(request: Request, actorId: string) {
 
 تحسن مستوى القراءة؛ trade-off قفزتين إضافيتين. ترتيب side effects ثابت. لو method المستخرجة سطر واحد واسمها لا يضيف معنى، سيبها inline.
 
+## تحليل كل خطوة
+
+| الخطوة | اتغير إيه/ليه | اتحسن إيه | السعر | الحكم |
+|---|---|---|---|---|
+| `ensurePending` | نقل guard باسم domain | orchestration أوضح واختبار الحالات من public API | قفزة إضافية | مبرر لو validation تتوسع |
+| `recordApproval` | سمّى external side effect | audit intent ظاهر | wrapper لسطر | context-dependent |
+| ثبات `await` | لم نغير behavior | safety | لا مكسب structure | واجب موضوعيًا |
+
 ## NestJS وBefore vs After
 
 service بقت تحكي workflow، والتفاصيل متجمعة. private methods مش لازم تختبرها مباشرة؛ اختبر public behavior.
@@ -61,4 +80,3 @@ service بقت تحكي workflow، والتفاصيل متجمعة. private meth
 ## الخلاصة
 
 استخرج concept له اسم، خطوة صغيرة كل مرة، واختبر behavior العام.
-

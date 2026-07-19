@@ -76,9 +76,12 @@ it('rejects invalid timezone', () => {
 
 - public signature وoutput shape ثابتين.
 - استخدم أنواع بدل `any`.
-- افصل formatting وmapping وaggregation بشكل مفهوم.
+- خلّي مراحل التقرير قابلة للفهم والاختبار من غير فرض تقسيم محدد.
 - ما تعملش `Money` framework كامل؛ integers contract كفاية هنا.
 - أضف tests لـrefund وday ordering وDST boundary مناسب.
 
-الحل في [solutions/03-sales-report-solution.md](./solutions/03-sales-report-solution.md).
+## تسليمك
 
+ابعت implementation والtests، واشرح أي behavior اكتشفت إنه مبهم قبل ما تغيّره. المراجعة حسب [PR Review Rubric](./PR_REVIEW_RUBRIC.md).
+
+الحل في [solutions/03-sales-report-solution.md](./solutions/03-sales-report-solution.md).

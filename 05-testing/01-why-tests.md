@@ -16,6 +16,17 @@ function approvalResult(request: Request): Result {
 
 قبل تقسيم الدالة، اكتب Characterization Tests للسلوك الفعلي:
 
+## قبل ما تشوف الاختبارات
+
+اكتب بنفسك أصغر set حالات يثبت: happy path، كل rejection reason، boundary عند limit، وerror precedence. ما تختارش cases بهدف line coverage؛ اشرح الخطر اللي كل case بتحميه.
+
+## Senior Review
+
+- **صح:** اختبرت boundary وcombined-invalid case، مش happy path بس.
+- **ناقص:** ما فرّقتش بين behavior مقصود وquirk بنثبته مؤقتًا.
+- **افتراض غلط:** characterization test معناها إن behavior الحالي صحيح للأبد.
+- **التصنيف:** غياب tests technical debt لو بيمنع تغيير آمن؛ نسبة coverage مجرد signal، مش design quality.
+
 ```ts
 describe('approvalResult', () => {
   it('rejects non-pending before checking limit', () => {
@@ -31,6 +42,10 @@ describe('approvalResult', () => {
 ```
 
 الـboundary والـprecedence أهم من line coverage. بعد refactoring لـguard clauses، نفس tests تفضل خضرا.
+
+## تحليل خطوات بناء الشبكة
+
+بدأنا بالعقد المرئي، ثم اخترنا equivalence classes، ثم boundaries، ثم precedence. كل test أضاف دليلًا مختلفًا؛ trade-off هو تثبيت behavior قد يكون bug، لذلك لازم نسميه ونراجعه مع domain owner. اختبار implementation كان أسرع كتابة لكنه كان هيمنع refactoring.
 
 ## Before vs After وفي NestJS
 
@@ -49,4 +64,3 @@ describe('approvalResult', () => {
 ## الخلاصة
 
 الـtests شبكة أمان ومصدر فهم. اختبر العقود والحدود والمخاطر، مش implementation lines.
-

@@ -23,7 +23,16 @@ function canDeleteContract(user: User, contract: Contract): boolean {
 }
 ```
 
-قبل ما تكمل، اسأل نفسك: إيه المتكرر فعلًا؟ وهل دمج الدالتين في `can(action, resource)` هيبسّط ولا هيخبي القواعد؟
+## قبل ما تشوف الحل
+
+جاوب الأول: إيه المعرفة المتكررة، مش السطور المتكررة بس؟ لو قاعدة `MANAGER` اتغيرت، كام مكان لازم يتعدل؟ وهل `ADMIN` و`MANAGER` فعلًا نفس concept في edit وdelete؟ اقترح أصغر refactoring، وبعدها اذكر abstraction أكبر شايف إنها **مش** مبررة دلوقتي.
+
+## هراجع reasoning بتاعك إزاي؟
+
+- **صح لو:** ربطت التكرار بخطر اختلاف قواعد الصلاحيات، مش بمجرد تقليل السطور.
+- **ناقص لو:** تجاهلت إن edit وdelete ليهم أسباب تغيير مختلفة.
+- **افتراض غلط شائع:** إن `PermissionEngine<Action, Resource>` أفضل تلقائيًا لأنه “قابل للتوسع”.
+- **التصنيف:** ده `Code Smell` قابل للتحقيق؛ يبقى `Technical Debt` لو الاختلاف سبّب bugs فعلًا. شكل الـbraces أو arrow functions مجرد preference.
 
 ## Refactoring خطوة بخطوة
 
@@ -47,7 +56,13 @@ function canDeleteContract(user: User, contract: Contract): boolean {
 }
 ```
 
-الخطوة دي حسّنت لغة الكود وخلّت تغيير قاعدة المدير في مكان واحد. الـ trade-off هو indirection بسيط. ده أفضل لو القواعد متكررة وبتتغير؛ لو الدالتين ثابتين وصغيرين ومش هيتعدلوا، المكسب محدود.
+## تحليل كل خطوة
+
+| الخطوة | إيه اتغير؟ | ليه؟ | التحسين | الـtrade-off | الحكم |
+|---|---|---|---|---|---|
+| `isAdmin` | سمّينا شرط role | كشف النية | قراءة أسرع | indirection صغير | مفيد لو الشرط متكرر؛ غير كده preference |
+| `managesDepartment` | جمعنا role + department | دي معرفة واحدة بتتكرر | source of truth واحدة | helper تعتمد على كائنين | أفضل موضوعيًا مع التكرار الحالي |
+| إبقاء دالتين public | ما عملناش generic action engine | الاختلاف حقيقي | قواعد كل action واضحة | شوية duplication هيكلية | context-dependent ومقصود |
 
 ## Before vs After
 
@@ -71,4 +86,3 @@ function canDeleteContract(user: User, contract: Contract): boolean {
 ## الخلاصة
 
 قيمة الـ Refactoring هي تقليل تكلفة ومخاطر التغيير، مش عدد السطور ولا “نضافة” شكلية. اربط كل تعديل بسبب واضح، وادفع أقل تكلفة تصميم تحقق المكسب.
-

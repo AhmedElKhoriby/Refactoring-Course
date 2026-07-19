@@ -14,6 +14,17 @@ export const usersTable = () => `${currentTenantId}_users`;
 
 requestين متوازيين ممكن يبدّلوا القيمة.
 
+## دورك قبل الإجابة
+
+ارسم interleaving لrequest A وB يثبت الـrace. هل المشكلة إن البيانات global ولا إنها mutable/request-specific؟ قارن explicit context بـrequest-scoped provider وAsyncLocalStorage.
+
+## Senior Review
+
+- **صح:** حددت lifetime/ownership وconcurrency، مش testability فقط.
+- **ناقص:** اقترحت singleton service لكنه لسه mutable global باسم تاني.
+- **افتراض غلط:** كل module-level constant خطر؛ immutable configuration حالة مختلفة.
+- **روائح مرتبطة:** Mutable Data وHidden Dependency؛ وقد تصبح security design flaw في multi-tenancy.
+
 ## الخطوات والـFinal Code
 
 ```ts
@@ -27,6 +38,10 @@ class UserRepository {
 ```
 
 نقلنا ownership للسياق الصريح. trade-off parameter بيتنقل عبر layers. NestJS request-scoped provider أو AsyncLocalStorage ممكن يقلل التمرير، لكنه dependency مخفية نسبيًا ولازم lifecycle tests.
+
+## تحليل الخطوات
+
+تعريف `RequestContext` جعل dependency ظاهرة، ثم تمريرها أزال shared mutation. التحسين موضوعي لنظام concurrent multi-tenant. السعر parameter plumbing؛ ALS يقلله لكنه يزيد runtime magic. اختيار الآلية سياقي، أما منع cross-tenant race فمش preference.
 
 ## Before vs After وفي NestJS
 
@@ -43,4 +58,3 @@ Before race condition واختبارات order-dependent. After كل request ل�
 ## الخلاصة
 
 اقفل mutation وحدد owner وlifetime. Global القراءة الثابتة أقل خطرًا من state قابل للتغيير.
-

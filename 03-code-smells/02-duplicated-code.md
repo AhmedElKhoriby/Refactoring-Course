@@ -19,6 +19,17 @@ function validateUpdate(dto: UpdateContractDto) {
 }
 ```
 
+## دورك قبل الإجابة
+
+علّم بالضبط السطور اللي تمثل **نفس business knowledge**. هل `LOCKED` جزء من validation المشتركة؟ لو create rule وupdate rule ممكن يتباعدوا، إيه العلامة اللي تخليك تأجل extraction؟
+
+## Senior Review
+
+- **صح:** استخرجت period/amount فقط وسيبت signed-update rule محلية.
+- **ناقص:** ركزت على DRY من غير أسباب التغيير.
+- **افتراض غلط:** أي سطرين شبه بعض لازم abstraction واحدة؛ `AHA` أهم من DRY الأعمى.
+- **روائح مرتبطة:** duplication جوه functions طويلة قد تخفي Long Function؛ DTO primitives قد تشير لـPrimitive Obsession.
+
 ## الخطوات والـFinal Code
 
 ```ts
@@ -38,6 +49,10 @@ function validateUpdate(dto: UpdateContractDto) {
 
 استخرجنا المعرفة المشتركة فقط، وسيبنا update rule مكانها. trade-off dependency مشتركة: لو create وupdate rules هتتباعد قريب، extraction ممكن تعطلهم.
 
+## تحليل الخطوات
+
+`ContractTerms` سمّت data اللي بتتحرك معًا، فحسّنت type safety مقابل type جديد. `validateTerms` وحّدت invariant، وده أفضل موضوعيًا طالما القاعدة واحدة. إبقاء `LOCKED` منفصلة حافظ على سبب التغيير؛ شوية duplication في call structure مقبولة.
+
 ## Before vs After وفي NestJS
 
 Before تعديل period في مكانين. After invariant في مكان واحد. في NestJS متكررش domain validation بين DTO decorators وservice من غير قصد: DTO يحمي shape، domain يحمي invariant.
@@ -53,4 +68,3 @@ Before تعديل period في مكانين. After invariant في مكان واح
 ## الخلاصة
 
 اجمع المعرفة اللي بتتغير لنفس السبب، مش السطور اللي شكلها واحد.
-

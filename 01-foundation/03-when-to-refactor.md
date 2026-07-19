@@ -17,6 +17,17 @@ async approve(id: string, role: string) {
 
 المطلوب الجديد: `LEGAL` متاحة للعقود الدولية فقط. إضافة `if` ثالثة ممكن تشتغل، لكن validation والتوقيت والـaudit هيبدأوا يتداخلوا.
 
+## قبل ما تشوف الحل
+
+هل تعمل design للـLEGAL قبل ما requirement تتأكد؟ لو مؤكدة، إيه السلوك القديم اللي تثبته الأول؟ افصل في اقتراحك بين خطوة Refactoring وخطوة Feature، وحدد إزاي تعرف test failure جاية من أنهي واحدة.
+
+## مراجعة reasoning
+
+- **صح لو:** اخترت تغيير صغير يسهّل الـLEGAL القريبة، وثبّت manager/finance قبلها.
+- **ناقص لو:** ما ذكرتش error behavior أو timestamp consistency.
+- **افتراض غلط:** إن إضافة Strategy لكل role واجبة لمجرد وجود ثالث role.
+- **التصنيف:** صعوبة إضافة LEGAL `Design Friction`؛ الـifs الحالية smell، مش bad code مؤكد.
+
 ## الخطوات
 
 1. قبل إضافة behavior جديد، ثبّت السلوك القديم باختبارات manager وfinance.
@@ -39,6 +50,12 @@ async approve(id: string, role: ExistingRole) {
 
 بعد ثبات الخطوة، نضيف `LEGAL` بقواعدها. فصل الخطوتين يخلي failure واضح: هل من النقل ولا من الـfeature؟ الـtrade-off إننا لمسنا كود شغال؛ يستاهل لما التغيير قريب ومؤكد.
 
+## قرار كل خطوة
+
+1. **Characterization tests:** لا تغيّر production code؛ تمنح baseline. تكلفتها maintenance، لكنها أفضل موضوعيًا هنا لأن السلوك هيتلمس.
+2. **Extract `markApproved`:** تجمع variation في مكان واحد. تحسن قابلية إضافة role، وتضيف indirection؛ فائدتها مرتبطة بكون LEGAL مؤكدة.
+3. **إضافة LEGAL بعد الأخضر:** دي Feature وليست Refactoring. فصلها يجعل الـreview والrollback أوضح.
+
 ## Before vs After
 
 - Before: تعديل behavior والتنظيم هيحصلوا في نفس القفزة.
@@ -58,4 +75,3 @@ async approve(id: string, role: ExistingRole) {
 ## الخلاصة
 
 اعمل Refactoring لما يسهّل تغيير قريب، يمنع خطأ متكرر، أو يعكس فهمًا أحسن. التوقيت جزء من جودة القرار.
-

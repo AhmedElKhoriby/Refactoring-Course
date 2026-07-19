@@ -118,5 +118,6 @@ describe('ApprovalService', () => {
 
 Refactor الكود لتحسين readability وmaintainability مع الحفاظ الكامل على behavior. اكتب في PR description: smells اللي لقيتها، ليه اخترت techniques معينة، وإيه اللي رفضت تعمله لأنه over-engineering.
 
-الحل المقترح متاح في [solutions/01-approval-rules-solution.md](./solutions/01-approval-rules-solution.md).
+مراجعة تسليمك هتتم حسب [PR Review Rubric](./PR_REVIEW_RUBRIC.md). ما تفتحش الحل المقترح قبل المحاولة لو عايز التحدي كامل.
 
+الحل المقترح متاح في [solutions/01-approval-rules-solution.md](./solutions/01-approval-rules-solution.md).

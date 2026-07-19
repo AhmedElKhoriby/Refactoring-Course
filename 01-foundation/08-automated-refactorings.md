@@ -17,6 +17,17 @@ const auditField = 'fullName';
 
 Rename للـproperty إلى `name` ممكن يحدّث TypeScript references، لكنه مش لازم يحدّث string في audit أو external JSON `full_name`. Compile الأخضر مش إثبات كامل.
 
+## قبل ما تشوف الـworkflow
+
+اكتب قائمة static references الأداة هتفهمها، وقائمة runtime contracts مش مضمونة. هل `full_name` لازم يتغير؟ وهل `auditField` internal ولا عقد مع data warehouse؟
+
+## مراجعة reasoning
+
+- **صح لو:** فرّقت بين symbol وstring/wire/database names.
+- **ناقص لو:** اكتفيت بـtypecheck أو search/replace.
+- **افتراض غلط:** إن rename آمنة لأنها automated، أو خطرة دائمًا لأنها كبيرة.
+- **التصنيف:** الاسم الداخلي preference/design clarity؛ كسر wire name bug، وتغيير audit schema migration.
+
 ## Workflow آمن
 
 1. شغّل tests وtypecheck قبل التغيير.
@@ -35,6 +46,10 @@ const AUDIT_USER_NAME_FIELD = 'name';
 ```
 
 الكود النهائي صحيح فقط لو قرارنا كان تغيير audit key الداخلي مع الحفاظ على wire name. لو external contract كمان لازم يتغير، دي migration مش automated refactoring.
+
+## تحليل الخطوات
+
+Rename Symbol يحسن الاسم ويحمي static references؛ سعره review واسع لو symbol عامة. فحص strings يكشف contracts محتملة لكنه يطلع false positives. Contract tests تثبت wire behavior، وهي الدليل الأهم هنا. مفيش خطوة واحدة “موضوعيًا كفاية”؛ مجموعة الأدلة تتحدد حسب boundaries.
 
 ## Before vs After
 
@@ -55,4 +70,3 @@ Rename Symbol، `rg` للاسم القديم والstrings، typecheck لكل pa
 ## الخلاصة
 
 Automation ممتازة في التغييرات اللي الأدوات تقدر تثبتها. الـruntime contracts والنية الهندسية مسئوليتك إنت.
-

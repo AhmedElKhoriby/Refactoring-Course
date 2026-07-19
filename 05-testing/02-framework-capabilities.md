@@ -28,6 +28,17 @@ it('sends once after save', async () => {
 });
 ```
 
+## قبل ما تشوف الاختيار
+
+لكل assertion، سمّي capability المطلوبة: table test، mock boundary، fake clock، ولا integration test. هل محتاج Nest `TestingModule` فعلًا؟ إيه assertion لو شلتها test تفضل تحمي نفس behavior؟
+
+## Senior Review
+
+- **صح:** اخترت أبسط مستوى واستخدمت mocks عند external boundaries فقط.
+- **ناقص:** عملت mock لكل internal collaborator أو assertions كتير بلا risk.
+- **افتراض غلط:** استخدام features أكتر من Jest يعني test أحسن، أو `TestingModule` واجبة لأي Injectable.
+- **روائح مرتبطة:** Mock Explosion غالبًا تكشف coupling؛ fake timers ممكن تخفي misuse للوقت لو cleanup ناقص.
+
 ## Bad Test
 
 ```ts
@@ -44,6 +55,10 @@ expect(issueToken().expiresAt).toEqual(new Date('2026-01-01T01:00:00Z'));
 jest.useRealTimers();
 ```
 
+## تحليل الأدوات والـtrade-offs
+
+`it.each` يقلل duplication ويبرز rule table، لكنه يبقى مبهمًا لو row كبيرة. mocks تعزل I/O وتثبت calls المهمة، لكنها لا تثبت التكامل. fake timers تجعل الزمن deterministic، مقابل state global داخل Jest لازم يرجع. TestingModule يختبر wiring، لكنه أبطأ وأثقل من constructor test.
+
 ## Before vs After وفي NestJS
 
 استخدم TestingModule لو محتاج framework wiring/guards/interceptors. للـservice العادية، instantiate dependencies يدويًا أسرع وأوضح. mocks الكتير إشارة coupling مش بطولة testing.
@@ -59,4 +74,3 @@ mock operation يرفض مرتين ثم ينجح، استخدم fake timers و`a
 ## الخلاصة
 
 اختار capability تخدم دليل محدد. Framework مش هدف في حد ذاته.
-

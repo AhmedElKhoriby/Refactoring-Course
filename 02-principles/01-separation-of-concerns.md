@@ -20,6 +20,17 @@ async createSale(dto: CreateSaleDto) {
 
 الدالة فيها orchestration، rule حساب، persistence، وnotification. قبل الحل: هل كل concern محتاجة class؟ لأ.
 
+## قبل ما تشوف الحل
+
+لو VAT rule اتغيرت، ولو email template اتغير، أنهي سطور هتلمسها؟ استخرج concern واحدة فقط لها أعلى مكسب testability. هل repository وmailer concerns منفصلة بالفعل بسبب dependencies، ولا محتاجين wrappers جديدة؟
+
+## مراجعة reasoning
+
+- **صح لو:** اخترت calculation pure كأول فصل، وسيبت orchestration في service.
+- **ناقص لو:** قسمت حسب عدد السطور بدل أسباب التغيير.
+- **افتراض غلط:** `Separation of Concerns` يعني Controller→UseCase→Manager→Helper→Repository لكل عملية.
+- **التصنيف:** خلط rule مع I/O design smell؛ طول الدالة نتيجة ثانوية؛ شكل loop preference.
+
 ## الخطوات والـFinal Code
 
 1. استخرج calculation pure لأنها business rule قابلة للاختبار.
@@ -42,6 +53,11 @@ async createSale(dto: CreateSaleDto) {
 
 التحسين: rule معزولة وسريعة الاختبار، والـservice بتشرح workflow. الـtrade-off: التنقل بين دالتين. فصل notification لevent قرار أكبر يعتمد على reliability requirements، مش لازم هنا.
 
+## تحليل الخطوات
+
+1. **Extract `calculateTotal`:** نقلنا rule إلى pure function؛ السبب استقلالها عن I/O. اتحسنت سرعة ودقة الاختبار، مقابل mapping محتمل بين DTO/domain. أفضل موضوعيًا لأن rule حقيقية قابلة للتغيير.
+2. **إبقاء workflow:** ما نقلناش كل call إلى class؛ حافظنا على cohesion. ده context-dependent، ويتغير لو notification لها retry/ownership مستقل.
+
 ## Before vs After وفي NestJS
 
 Before أي تعديل في الخصم محتاج setup للdatabase وmail. After نختبر الحساب وحده، ونختبر orchestration بعدد قليل من mocks. في مشروع كبير، خلّي domain logic بعيد عن decorators وORM models، لكن متعملش layers شكلية ملهاش سبب تغيير مستقل.
@@ -57,4 +73,3 @@ Before أي تعديل في الخصم محتاج setup للdatabase وmail. Aft
 ## الخلاصة
 
 افصل أسباب التغيير، مش عدد السطور. Cohesion أعلى أهم من classes أكتر.
-

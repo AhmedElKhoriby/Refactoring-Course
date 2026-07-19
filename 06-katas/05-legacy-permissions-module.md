@@ -86,12 +86,15 @@ checkPermission(request: PermissionRequest): Promise<boolean>;
 
 ## Constraints والمهمة
 
-- طبّق `Expand → Migrate → Contract`؛ أثناء kata احتفظ بالقديم كـdeprecated adapter.
+- لازم العقد القديم والجديد يشتغلوا معًا مؤقتًا، وتقدم خطة تنقل الـcallers من غير big-bang release.
 - حافظ على audit reasons وquery counts/short-circuiting.
-- policy logic تبقى pure وقابلة للاختبار.
+- حسّن قابلية اختبار قواعد الصلاحيات من غير تغيير الـI/O contract.
 - متغيرش repositories أو تضيف caching/guards عالمية.
 - أضف tests tenant mismatch، inactive user، locked owner، manager other department، unknown action في العقد القديم.
 - اكتب migration plan للـ30 caller وmetric تثبت إن القديم لم يعد مستخدمًا.
 
-الحل في [solutions/05-legacy-permissions-module-solution.md](./solutions/05-legacy-permissions-module-solution.md).
+## تسليمك
 
+ابعت الكود والtests وخطة migration والـrollback، وسجّل أي مخاطر تركتها عمدًا. المراجعة حسب [PR Review Rubric](./PR_REVIEW_RUBRIC.md).
+
+الحل في [solutions/05-legacy-permissions-module-solution.md](./solutions/05-legacy-permissions-module-solution.md).

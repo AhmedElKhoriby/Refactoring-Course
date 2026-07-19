@@ -14,6 +14,17 @@ interface UserRepository {
 
 محتاجين tenant isolation: `find(tenantId, id)`. تغيير كل callers مرة واحدة خطر.
 
+## قبل ما تشوف الحل
+
+خطط migration تسمح لـold وnew callers يعيشوا معًا. مين يبقى adapter لمين؟ إزاي تقيس إن القديم لم يعد مستخدمًا؟ وإيه الخطر لو المرحلة الانتقالية فضلت للأبد؟
+
+## مراجعة reasoning
+
+- **صح لو:** عندك Expand/Migrate/Contract وowner وdeadline وtelemetry.
+- **ناقص لو:** اعتمدت على `rg` فقط وتجاهلت dynamic consumers أو packages مستقلة.
+- **افتراض غلط:** إن duplication المؤقت دائمًا bad code؛ هنا safety mechanism.
+- **التصنيف:** العقد القديم technical debt بسبب tenant safety؛ التكرار أثناء migration intentional design.
+
 ## الخطوات
 
 ```ts
@@ -34,6 +45,12 @@ interface UserRepository {
 
 الـtrade-off: فترة مؤقتة فيها APIs مكررة واحتمال إن الانتقال يطول. حط owner وdeadline وmetric. ده أفضل من flag parameter مبهم زي `find(id, true)`.
 
+## تحليل المراحل
+
+- **Expand:** أضفنا عقدًا جديدًا من غير كسر القديم؛ availability اتحسنت مقابل surface أكبر مؤقتًا.
+- **Migrate:** نقلنا consumers على دفعات؛ الـblast radius قل، لكن محتاج monitoring وانضباط فريق.
+- **Contract:** حذفنا القديم بعد دليل استخدام، فرجع التصميم بسيطًا. الحذف أفضل موضوعيًا فقط بعد إثبات صفر consumers.
+
 في NestJS ممكن تضيف provider adapter جديد، تنقل injections تدريجيًا، وبعدها تشيل token القديم. مع APIs خارجية، versioning وdeprecation window أساسيين.
 
 ## Before vs After
@@ -53,4 +70,3 @@ interface UserRepository {
 ## الخلاصة
 
 التكرار المؤقت في migration أحيانًا أأمن من consistency فورية. لازم يبقى له نهاية واضحة.
-
