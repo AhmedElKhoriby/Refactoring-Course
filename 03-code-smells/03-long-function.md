@@ -1,0 +1,60 @@
+# Topic 3 — Long Function
+
+## الفكرة
+
+الطول علامة، لكن المشكلة الحقيقية غالبًا مراحل متعددة، مستويات abstraction مخلوطة، أو local state صعب تتبعه. function طويلة خطية وواضحة ممكن تكون أحسن من 15 helper مبهم.
+
+## Bad Code
+
+```ts
+async generateReport(filters: Filters) {
+  const rows = await this.sales.find(filters);
+  let total = 0;
+  const items = [];
+  for (const row of rows) {
+    const net = row.price * row.quantity - row.discount;
+    total += net;
+    items.push({ label: `${row.sku} - ${row.name}`, net });
+  }
+  items.sort((a, b) => b.net - a.net);
+  return { generatedAt: new Date(), total, items };
+}
+```
+
+## الخطوات والـFinal Code
+
+```ts
+const toReportItem = (row: SaleRow): ReportItem => ({
+  label: `${row.sku} - ${row.name}`,
+  net: row.price * row.quantity - row.discount,
+});
+
+async generateReport(filters: Filters) {
+  const rows = await this.sales.find(filters);
+  const items = rows.map(toReportItem).sort((a, b) => b.net - a.net);
+  return {
+    generatedAt: new Date(),
+    total: items.reduce((sum, item) => sum + item.net, 0),
+    items,
+  };
+}
+```
+
+فصلنا mapping عن orchestration وأزلنا mutable accumulator. لكن sorting mutates array الجديدة وده مقبول هنا. trade-off: reduce pass إضافي؛ لو ملايين rows، الأداء يغيّر القرار.
+
+## Before vs After وفي NestJS
+
+Before مراحل calculation/formatting متشابكة. After pure unit سهلة الاختبار. في service كبيرة استخرج حسب business steps، مش `part1/part2`.
+
+## تمرين
+
+قسّم checkout function فيها validate stock، calculate، reserve، save، notify. حدد إيه pure وإيه I/O.
+
+## Solution
+
+استخرج `calculateOrder` pure، وخلي orchestration مرتبة: validate/reserve/save/notify حسب العقد. متفصلش كل repository call في method بلا اسم business.
+
+## الخلاصة
+
+قلّل الحمل الذهني ووحّد مستوى abstraction؛ عدد السطور مؤشر مش قانون.
+

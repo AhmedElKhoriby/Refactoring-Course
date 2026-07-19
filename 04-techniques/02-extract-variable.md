@@ -1,0 +1,50 @@
+# Topic 2 — Extract Variable
+
+## التقنية
+
+بنسمّي أجزاء expression معقدة علشان تكشف الـbusiness rules وتقلل أخطاء precedence. بتفيد Mysterious Name والconditions المعقدة.
+
+## Bad Code
+
+```ts
+const fee = amount * (user.vip && days < 30 ? 0.01 : country === 'EG' ? 0.03 : 0.05) + (urgent ? 100 : 0);
+```
+
+## Safety Test
+
+```ts
+it.each([
+  [{ vip: true }, 10, 'EG', false, 10],
+  [{ vip: false }, 40, 'EG', true, 130],
+])('preserves fee rules', (user, days, country, urgent, expected) => {
+  expect(calculateFee(1000, user, days, country, urgent)).toBe(expected);
+});
+```
+
+## Final Code
+
+```ts
+const isVipFastTransfer = user.vip && days < 30;
+const baseRate = isVipFastTransfer ? 0.01 : country === 'EG' ? 0.03 : 0.05;
+const urgencyFee = urgent ? 100 : 0;
+const fee = amount * baseRate + urgencyFee;
+```
+
+غيرنا أسماء وسيطة فقط؛ calculation count ثابت. trade-off scope فيه variables أكتر. لو property getters لها side effects، extraction ممكن تغيّر وقت القراءة لو نقلتها.
+
+## Before vs After وفي NestJS
+
+Before rule مدفونة. After الـreview يقدر يناقش `baseRate`. في billing services، استخدم Money بدل floats كتحسين مستقل.
+
+## تمرين
+
+قسّم شرط eligibility فيه role/status/limit لثلاث variables مسماة.
+
+## Solution
+
+`hasApproverRole`, `isRequestPending`, `isWithinApprovalLimit` ثم conjunction. اختبر كل سبب رفض مهم.
+
+## الخلاصة
+
+الاسم الوسيط المفيد يشرح “ليه”، مش يعيد صياغة syntax.
+
